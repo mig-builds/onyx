@@ -3,6 +3,69 @@ entries:
   onyx:
   - annotations:
       artifacthub.io/changes: |
+        - kind: added
+          description: Pre-pull the Craft sandbox image onto the sandbox node pool with a
+            DaemonSet, so a user's first sandbox on a node doesn't pay the ~31s image pull.
+            Rendered only when configMap.ENABLE_CRAFT is true; disable with
+            sandboxImagePrepull.enabled=false. Costs ~3.3 GB of unreclaimable disk per
+            sandbox node.
+      category: Productivity
+      images: |
+        - name: webserver
+          image: docker.io/onyxdotapp/onyx-web-server:latest
+        - name: background
+          image: docker.io/onyxdotapp/onyx-backend:latest
+      licenses: MIT
+    apiVersion: v2
+    appVersion: latest
+    created: "2026-07-29T06:54:10.465009279Z"
+    dependencies:
+    - alias: postgresql
+      condition: postgresqlOperator.enabled,postgresql.enabled
+      name: cloudnative-pg
+      repository: https://cloudnative-pg.github.io/charts
+      version: 0.26.0
+    - condition: postgresql.installCRDs,postgresqlOperator.enabled,postgresql.enabled
+      name: onyx-cnpg-crds
+      repository: file://../onyx-cnpg-crds
+      version: 0.1.0
+    - condition: opensearch.enabled
+      name: opensearch
+      repository: https://opensearch-project.github.io/helm-charts
+      version: 3.6.0
+    - alias: nginx
+      condition: nginx.enabled
+      name: ingress-nginx
+      repository: https://kubernetes.github.io/ingress-nginx
+      version: 4.13.3
+    - condition: redisOperator.enabled,redis.enabled
+      name: redis-operator
+      repository: https://ot-container-kit.github.io/helm-charts
+      version: 0.24.0
+    - condition: redis.enabled
+      name: redis
+      repository: https://ot-container-kit.github.io/helm-charts
+      version: 0.16.6
+    - condition: minio.enabled
+      name: minio
+      repository: https://charts.min.io/
+      version: 5.4.0
+    - condition: codeInterpreter.enabled
+      name: code-interpreter
+      repository: https://onyx-dot-app.github.io/python-sandbox/
+      version: 0.4.3
+    description: Onyx application and Craft sandbox deployment chart
+    digest: 4834eab97f85ef2ccd8aeaa5e0a96dd098793cbe2503381c3d86d58c3546efbd
+    home: https://www.onyx.app/
+    name: onyx
+    sources:
+    - https://github.com/onyx-dot-app/onyx
+    type: application
+    urls:
+    - https://onyx-dot-app.github.io/onyx/onyx-0.8.6.tgz
+    version: 0.8.6
+  - annotations:
+      artifacthub.io/changes: |
         - kind: changed
           description: Documented that every Onyx image now publishes a -dev twin for each
             of its tags, so a -dev suffixed global.version (e.g. v1.2.3-dev) selects the dev
@@ -6134,7 +6197,7 @@ entries:
     version: 0.3.1
   onyx-cnpg-crds:
   - apiVersion: v2
-    created: "2026-07-29T06:14:56.348749878Z"
+    created: "2026-07-29T06:54:10.468492992Z"
     description: 'CloudNativePG CRDs for the Onyx chart, isolated in a CRDs-only subchart
       so they can be toggled via the parent''s postgresql.installCRDs value. Helm
       still gives crds/ its special pre-install treatment (applied before the main
@@ -6142,7 +6205,7 @@ entries:
       validation on a fresh install. Keep crds/cnpg-crds.yaml in byte-for-byte sync
       with the cloudnative-pg subchart pinned in the parent Chart.yaml (verified by
       onyx/scripts/check-cnpg-crds.sh). '
-    digest: 6cfb9323dd3a38576ed34f5262e180eef5d689083fd0d507eb94a356a33bbd48
+    digest: 5b22760939ba7ebb9104928da2500cdc376d1abc3c8050eeca740ccc3abac2e5
     name: onyx-cnpg-crds
     type: application
     urls:
@@ -6636,4 +6699,4 @@ entries:
     urls:
     - https://github.com/onyx-dot-app/onyx/releases/download/onyx-stack-0.2.4/onyx-stack-0.2.4.tgz
     version: 0.2.4
-generated: "2026-07-29T06:14:56.313737861Z"
+generated: "2026-07-29T06:54:10.43623589Z"
