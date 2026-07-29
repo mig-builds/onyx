@@ -43,18 +43,43 @@ def test_censoring_only_source_has_no_perm_sync_capabilities() -> None:
 
 def test_fallback_synthesis_respects_applicability() -> None:
     """
-    Verifies only applicable capabilities get a fallback (Slack has no group
-    sync by design, so only the doc-sync fallback is synthesized).
+    Verifies only applicable capabilities get a fallback (Gmail has doc sync but
+    no group sync, so only the doc-sync fallback is synthesized).
     """
     # Under test.
-    checks = get_perm_sync_capability_checks(DocumentSource.SLACK)
+    checks = get_perm_sync_capability_checks(DocumentSource.GMAIL)
 
     # Postcondition.
     assert [check.capability for check in checks] == [
         CredentialCapability.DOC_PERMISSION_SYNC
     ]
     assert checks[0].is_fallback is True
-    assert checks[0].check_id == "slack_perm_sync"
+    assert checks[0].check_id == "gmail_perm_sync"
+
+
+def test_slack_perm_sync_checks_are_doc_sync_scoped() -> None:
+    """Verifies the registered Slack checks all target DOC_PERMISSION_SYNC."""
+    # Under test.
+    checks = get_perm_sync_capability_checks(DocumentSource.SLACK)
+
+    # Postcondition.
+    assert checks, "Slack must register perm-sync capability checks."
+    assert {check.capability for check in checks} == {
+        CredentialCapability.DOC_PERMISSION_SYNC
+    }
+
+
+def test_slack_named_checks_replace_the_fallback() -> None:
+    """
+    Verifies registered checks replace the doc-sync fallback and that the
+    inapplicable Slack group sync gets no fallback either.
+    """
+    # Under test.
+    checks = get_perm_sync_capability_checks(DocumentSource.SLACK)
+
+    # Postcondition.
+    assert checks
+    assert not any(check.is_fallback for check in checks)
 
 
 def test_unregistered_sync_source_gets_shared_fallback_checks() -> None:

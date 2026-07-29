@@ -16,11 +16,19 @@ from onyx.connectors.capability_checks.models import (
     CapabilityCheckContext,
     CredentialCapability,
 )
+from onyx.connectors.slack.capability_checks import (
+    build_slack_doc_permission_sync_checks,
+)
 
-# Named perm-sync checks per source. Empty at framework stage: per-connector
-# work registers named checks here.
-_DOC_PERMISSION_SYNC_CHECKS_BY_SOURCE: dict[DocumentSource, list[CapabilityCheck]] = {}
+# Named perm-sync checks per source, replacing the synthesized fallback for the
+# capabilities that apply to that source.
+_DOC_PERMISSION_SYNC_CHECKS_BY_SOURCE: dict[DocumentSource, list[CapabilityCheck]] = {
+    DocumentSource.SLACK: build_slack_doc_permission_sync_checks(),
+}
 
+# Slack has no group sync by design (channel access resolves to individual
+# users, so there is no usergroup <-> document mapping); no source registers
+# EXTERNAL_GROUP_SYNC checks yet.
 _EXTERNAL_GROUP_SYNC_CHECKS_BY_SOURCE: dict[DocumentSource, list[CapabilityCheck]] = {}
 
 
