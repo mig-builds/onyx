@@ -6,6 +6,7 @@ import secrets
 import string
 import uuid
 from collections.abc import AsyncGenerator, Sequence
+from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from functools import partial
 from typing import Any, Dict, List, Literal, Optional, Protocol, Tuple, TypeVar, cast
@@ -133,13 +134,19 @@ from onyx.db.engine.sql_engine import (
     get_session_with_tenant,
 )
 from onyx.db.enums import AccountType, Permission
-from onyx.db.models import AccessToken, OAuthAccount, Persona, User
+from onyx.db.models import (
+    AccessToken,
+    OAuthAccount,
+    Persona,
+    User,
+)
 from onyx.db.pat import resolve_pat
 from onyx.db.users import (
     assign_user_to_default_groups__no_commit,
     get_user_by_email,
     get_user_by_oauth_account,
     is_limited_user,
+    reconcile_user_email__no_commit,
 )
 from onyx.error_handling.error_codes import OnyxErrorCode
 from onyx.error_handling.exceptions import (
@@ -334,6 +341,21 @@ def verify_email_is_invited(email: str) -> None:
     )
 
 
+def remove_user_from_invited_users_after_login(
+    email: str, user_id: uuid.UUID, tenant_id: str
+) -> None:
+    """Best-effort invite cleanup for an already-authenticated login."""
+    try:
+        remove_user_from_invited_users(email)
+    except Exception:
+        logger.warning(
+            "Invite cleanup failed after login: user_id=%s tenant=%s",
+            user_id,
+            tenant_id,
+            exc_info=True,
+        )
+
+
 def verify_email_in_whitelist(
     email: str,
     tenant_id: str,
@@ -478,6 +500,18 @@ def _invalidate_license_cache_after_seat_change() -> None:
     fetch_ee_implementation_or_noop(
         "onyx.db.license", "invalidate_license_cache", None
     )()
+
+
+@asynccontextmanager
+async def _tenant_session_with_context(
+    tenant_id: str,
+) -> AsyncGenerator[AsyncSession, None]:
+    token = CURRENT_TENANT_ID_CONTEXTVAR.set(tenant_id)
+    try:
+        async with get_async_session_context_manager(tenant_id) as db_session:
+            yield db_session
+    finally:
+        CURRENT_TENANT_ID_CONTEXTVAR.reset(token)
 
 
 class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
@@ -919,10 +953,7 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
             raise HTTPException(status_code=401, detail="User not found")
 
         # Proceed with the tenant context
-        token = None
-        async with get_async_session_context_manager(tenant_id) as db_session:
-            token = CURRENT_TENANT_ID_CONTEXTVAR.set(tenant_id)
-
+        async with _tenant_session_with_context(tenant_id) as db_session:
             verify_email_in_whitelist(account_email, tenant_id, oauth_name, account_id)
             oauth_security_settings = get_security_settings()
             effective_valid_email_domains = (
@@ -1021,11 +1052,50 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
                                 oauth_account_dict,
                             )
 
+            assert user is not None
+
             # Keyed on the stored email rather than the one the IdP just sent:
             # that is the address this user's membership row is filed under.
             fetch_ee_implementation_or_noop(
                 "onyx.db.user_tenant_mapping", "record_oauth_identity", None
             )(user.email, tenant_id, oauth_name, account_id)
+
+            # The provider is authoritative for the address, so adopt it when it
+            # has moved. Runs in every deployment: single-tenant reaches the
+            # right user by subject and so hits this with a stale email too.
+            oauth_user_id = user.id
+            email_reconcile_result = await db_session.run_sync(
+                lambda sync_session: reconcile_user_email__no_commit(
+                    oauth_user_id, account_email, sync_session
+                )
+            )
+            if email_reconcile_result:
+                await db_session.commit()
+                _, reconciled_prior_emails = email_reconcile_result
+                user.email = account_email.lower()
+                user.prior_emails = reconciled_prior_emails
+
+            oauth_identities = [
+                (oauth_account.oauth_name, oauth_account.account_id)
+                for oauth_account in user.oauth_accounts
+            ]
+
+            # Resolve by subject so a failed rekey is repaired on the next login
+            # even though `User.email` has already changed. Every linked subject
+            # is passed so a row another provider linked is still matched.
+            fetch_ee_implementation_or_noop(
+                "onyx.db.user_tenant_mapping", "rekey_user_mapping_email", None
+            )(
+                user.email,
+                tenant_id,
+                oauth_identities,
+            )
+
+            # An invite issued to a replaced address is still this user's.
+            for prior_email in user.prior_emails:
+                remove_user_from_invited_users_after_login(
+                    prior_email, user.id, tenant_id
+                )
 
             # NOTE: Most IdPs have very short expiry times, and we don't want to force the user to
             # re-authenticate that frequently, so by default this is disabled
@@ -1093,9 +1163,7 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
             if user.oidc_expiry is not None and not track_external_idp_expiry:
                 await self.user_db.update(user, {"oidc_expiry": None})
                 user.oidc_expiry = None  # ty: ignore[invalid-assignment]
-            remove_user_from_invited_users(user.email)
-            if token:
-                CURRENT_TENANT_ID_CONTEXTVAR.reset(token)
+            remove_user_from_invited_users_after_login(user.email, user.id, tenant_id)
 
             return user
 
