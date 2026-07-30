@@ -27,7 +27,7 @@ entries:
       licenses: MIT
     apiVersion: v2
     appVersion: latest
-    created: "2026-07-30T17:28:23.16416112Z"
+    created: "2026-07-30T18:04:10.622702683Z"
     dependencies:
     - alias: postgresql
       condition: postgresqlOperator.enabled,postgresql.enabled
@@ -64,7 +64,7 @@ entries:
       repository: https://onyx-dot-app.github.io/python-sandbox/
       version: 0.4.3
     description: Onyx application and Craft sandbox deployment chart
-    digest: a29345c0332b883855012a881504e7eef1b8f0b5f1538a744cf4b47af8b28717
+    digest: 3997fca8c2b82a61b8230353063b283d7121cd98b16fd4ea5023349d30f0335d
     home: https://www.onyx.app/
     name: onyx
     sources:
@@ -6479,7 +6479,7 @@ entries:
     version: 0.3.1
   onyx-cnpg-crds:
   - apiVersion: v2
-    created: "2026-07-30T17:28:23.166992582Z"
+    created: "2026-07-30T18:04:10.626053218Z"
     description: 'CloudNativePG CRDs for the Onyx chart, isolated in a CRDs-only subchart
       so they can be toggled via the parent''s postgresql.installCRDs value. Helm
       still gives crds/ its special pre-install treatment (applied before the main
@@ -6487,7 +6487,7 @@ entries:
       validation on a fresh install. Keep crds/cnpg-crds.yaml in byte-for-byte sync
       with the cloudnative-pg subchart pinned in the parent Chart.yaml (verified by
       onyx/scripts/check-cnpg-crds.sh). '
-    digest: 1db02f2b1823799d5e5c8677b07a3558588849a31f21469f544198450ec3f2bc
+    digest: 4153cf0d957c4cd3c7678d88bcabe47f2dae272cdbbd89e9a7ebcb09b4cdcbc2
     name: onyx-cnpg-crds
     type: application
     urls:
@@ -6981,4 +6981,4 @@ entries:
     urls:
     - https://github.com/onyx-dot-app/onyx/releases/download/onyx-stack-0.2.4/onyx-stack-0.2.4.tgz
     version: 0.2.4
-generated: "2026-07-30T17:28:23.141005864Z"
+generated: "2026-07-30T18:04:10.600183576Z"
