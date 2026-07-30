@@ -1,0 +1,540 @@
+{
+  "include": [
+    "reasoning.encrypted_content"
+  ],
+  "input": [
+    {
+      "content": [
+        {
+          "text": "<permissions instructions>\nFilesystem sandboxing defines which files can be read or written. `sandbox_mode` is `read-only`: The sandbox only permits reading files. Network access is restricted.\nApproval policy is currently never. Do not provide the `sandbox_permissions` for any reason, commands will be rejected.\n</permissions instructions>",
+          "type": "input_text"
+        },
+        {
+          "text": "<skills_instructions>\n## Skills\nA skill is a set of local instructions to follow that is stored in a `SKILL.md` file. Below is the list of skills that can be used. Each entry includes a name, description, and a short path that can be expanded into an absolute path using the skill roots table.\n### Skill roots\n- `r0` = `/Users/rohoswagger/.agents/skills`\n- `r1` = `/private/tmp/claude-501/-Users-rohoswagger--superconductor-worktrees-onyx-onyx-router/1d263b21-078b-46b4-b89d-12b4a2800b04/scratchpad/codex-spike/codexhome/skills/.system`\n### Available skills\n- imagegen: Generate or edit raster images when the task benefits from AI-created bitmap visuals such as photos, illustrations, textures, sprites, mockups, or transparent (file: r1/imagegen/SKILL.md)\n- openai-docs: Use when the user asks how to build with OpenAI products or APIs, asks about Codex itself or choosing Codex surfaces, needs up-to-date official documentatio (file: r1/openai-docs/SKILL.md)\n- plugin-creator: Create and scaffold plugin directories for Codex with a required `.codex-plugin/plugin.json`, optional plugin folders/files, valid manifest defaults, and pers (file: r1/plugin-creator/SKILL.md)\n- skill-creator: Guide for creating effective skills. This skill should be used when users want to create a new skill (or update an existing skill) that extends Codex's capa (file: r1/skill-creator/SKILL.md)\n- skill-installer: Install Codex skills into $CODEX_HOME/skills from a curated list or a GitHub repo path. Use when a user asks to list installable skills, install a curated s (file: r1/skill-installer/SKILL.md)\n- ab-testing: When the user wants to plan, design, or implement an A/B test or experiment, or build a growth experimentation program. Also use when the user mentions \"A/B t (file: r0/marketingskills/ab-testing/SKILL.md)\n- ad-creative: When the user wants to generate, iterate, or scale ad creative \u2014 headlines, descriptions, primary text, or full ad variations \u2014 for any paid advertising pla (file: r0/marketingskills/ad-creative/SKILL.md)\n- ads: When the user wants help with paid advertising campaigns on Google Ads, Meta (Facebook/Instagram), LinkedIn, Twitter/X, or other ad platforms. Also use when (file: r0/marketingskills/ads/SKILL.md)\n- ai-seo: When the user wants to optimize content for AI search engines, get cited by LLMs, or appear in AI-generated answers. Also use when the user mentions 'AI SEO,' (file: r0/marketingskills/ai-seo/SKILL.md)\n- analytics: When the user wants to set up, improve, or audit analytics tracking and measurement. Also use when the user mentions \"set up tracking,\" \"GA4,\" \"Google Analy (file: r0/marketingskills/analytics/SKILL.md)\n- aso: When the user wants to audit or optimize an App Store or Google Play listing. Also use when the user mentions 'ASO audit,' 'app store optimization,' 'optimi (file: r0/marketingskills/aso/SKILL.md)\n- bigbrain: Orchestrate hard thinking on a powerful model (Fable/Opus) while shelling out implementation to smaller models (Sonnet). Use when asked to \"bigbrain\" a tas (file: r0/swagskills/bigbrain/SKILL.md)\n- bugfix: Take a bug \u2014 a pasted ticket, a stack trace, a \"this is broken\" report \u2014 and drive it end to end to a PR ready for human review, autonomously. Reproduce it (file: r0/swagskills/bugfix/SKILL.md)\n- celery-tasks: writing Celery tasks correctly in Onyx (file: r0/onyx-llm-context/skills/celery-tasks/SKILL.md)\n- churn-prevention: When the user wants to reduce churn, build cancellation flows, set up save offers, recover failed payments, or implement retention strategies. Also use when t (file: r0/marketingskills/churn-prevention/SKILL.md)\n- cleanup: Audit the codebase for dead code and delete it \u2014 unused functions/classes/files, unreachable branches, commented-out code, stale comments and docstrings, u (file: r0/swagskills/cleanup/SKILL.md)\n- co-marketing: When the user wants to find co-marketing partners, plan joint campaigns, or brainstorm partnership opportunities. Use when the user says 'co-marketing,' 'part (file: r0/marketingskills/co-marketing/SKILL.md)\n- codex-imagegen: Generate or edit an image by handing off to the OpenAI Codex CLI's built-in image tool (gpt-image-2), which runs on the user's ChatGPT subscription \u2014 no Open (file: r0/swagskills/codex-imagegen/SKILL.md)\n- coding-style: broad principles of writing backend code (file: r0/onyx-llm-context/enforced/coding-style/SKILL.md)\n- cold-email: Write B2B cold emails and follow-up sequences that get replies. Use when the user wants to write cold outreach emails, prospecting emails, cold email campaign (file: r0/marketingskills/cold-email/SKILL.md)\n- community-marketing: Build and leverage online communities to drive product growth and brand loyalty. Use when the user wants to create a community strategy, grow a Discord or S (file: r0/marketingskills/community-marketing/SKILL.md)\n- competitor-profiling: When the user wants to research, profile, or analyze competitors from their URLs. Also use when the user mentions 'competitor profile,' 'competitor research,' (file: r0/marketingskills/competitor-profiling/SKILL.md)\n- competitors: When the user wants to create competitor comparison or alternative pages for SEO and sales enablement. Also use when the user mentions 'alternative page,' ' (file: r0/marketingskills/competitors/SKILL.md)\n- connect-chrome: Connect to the user's real, running Chrome browser \u2014 with all their logged-in sessions \u2014 over CDP, instead of launching a fresh unauthenticated browser. Us (file: r0/swagskills/connect-chrome/SKILL.md)\n- content-strategy: When the user wants to plan a content strategy, decide what content to create, or figure out what topics to cover. Also use when the user mentions \"content st (file: r0/marketingskills/content-strategy/SKILL.md)\n- copy-editing: When the user wants to edit, review, or improve existing marketing copy, or refresh outdated content. Also use when the user mentions 'edit this copy,' 'revie (file: r0/marketingskills/copy-editing/SKILL.md)\n- copywriting: When the user wants to write, rewrite, or improve marketing copy for any page \u2014 including homepage, landing pages, pricing pages, feature pages, about pages,  (file: r0/marketingskills/copywriting/SKILL.md)\n- cro: When the user wants to optimize, improve, or increase conversions on any marketing page or form \u2014 including homepage, landing pages, pricing pages, feature pa (file: r0/marketingskills/cro/SKILL.md)\n- customer-research: When the user wants to conduct, analyze, or synthesize customer research. Use when the user mentions \"customer research,\" \"ICP research,\" \"talk to customers (file: r0/marketingskills/customer-research/SKILL.md)\n- dd-cli-usage: Use DoorDash CLI (dd-cli) to order food, groceries, or retail items from local businesses via DoorDash. (file: r0/dd-cli-usage/SKILL.md)\n- decomment: Ruthlessly strip comments from the current diff \u2014 delete nearly all of them, keeping only machine-read directives and the rare comment encoding a gotcha th (file: r0/swagskills/decomment/SKILL.md)\n- design-review: Put on a senior product designer's eyes and visually review a just-built feature in the user's real browser \u2014 drive Chrome via claude-in-chrome, screenshot (file: r0/swagskills/design-review/SKILL.md)\n- directory-submissions: When the user wants to submit their product to startup, SaaS, AI, agent, MCP, no-code, or review directories for backlinks, domain rating, and discovery. Al (file: r0/marketingskills/directory-submissions/SKILL.md)\n- emails: When the user wants to create or optimize an email sequence, drip campaign, automated email flow, or lifecycle email program. Also use when the user mentions  (file: r0/marketingskills/emails/SKILL.md)\n- ez-workflow: Use when about to run git branching, commit, push, or PR operations in a repo managed by ez-stack. Provides the complete command reference and agent-specifi (file: r0/ez-workflow/SKILL.md)\n- free-tools: When the user wants to plan, evaluate, or build a free tool for marketing purposes \u2014 lead generation, SEO value, or brand awareness. Also use when the user  (file: r0/marketingskills/free-tools/SKILL.md)\n- grill: Interrogate the user about a new feature, product change, UX change, or infrastructure decision BEFORE any design or implementation work begins \u2014 extract t (file: r0/swagskills/grill/SKILL.md)\n- image: When the user wants to create, generate, edit, or optimize images for marketing \u2014 blog heroes, social graphics, product mockups, profile banners, listing visu (file: r0/marketingskills/image/SKILL.md)\n- impeccable: Use when the user wants to design, redesign, shape, critique, audit, polish, clarify, distill, harden, optimize, adapt, animate, colorize, extract, or otherwi (file: r0/impeccable/SKILL.md)\n- interacting-with-db: writes code to read from and write to the db in a sustainable way (file: r0/onyx-llm-context/skills/interacting-with-db/SKILL.md)\n- launch: When the user wants to plan a product launch, feature announcement, or release strategy. Also use when the user mentions 'launch,' 'Product Hunt,' 'feature re (file: r0/marketingskills/launch/SKILL.md)\n- lead-magnets: When the user wants to create, plan, or optimize a lead magnet for email capture or lead generation. Also use when the user mentions \"lead magnet,\" \"gated con (file: r0/marketingskills/lead-magnets/SKILL.md)\n- marketing-council: When the user wants multiple expert perspectives on a marketing question \u2014 a simulated board of advisors staffed by legendary marketers (Seth Godin, David Ogi (file: r0/marketingskills/marketing-council/SKILL.md)\n- marketing-ideas: When the user needs marketing ideas, inspiration, or strategies for their SaaS or software product. Also use when the user asks for 'marketing ideas,' 'grow (file: r0/marketingskills/marketing-ideas/SKILL.md)\n- marketing-loops: When the user wants to set up a recurring, self-running marketing workflow \u2014 a repeatable loop an AI agent runs on a cadence (weekly, daily, on a trigger) (file: r0/marketingskills/marketing-loops/SKILL.md)\n- marketing-plan: When the user needs a comprehensive marketing plan for a client, a company they advise, or their own product. Also use when the user mentions \"marketing p (file: r0/marketingskills/marketing-plan/SKILL.md)\n- marketing-psychology: When the user wants to apply psychological principles, mental models, or behavioral science to marketing. Also use when the user mentions 'psychology,' 'm (file: r0/marketingskills/marketing-psychology/SKILL.md)\n- offers: When the user wants to design, construct, or improve an offer \u2014 the thing they actually sell \u2014 including value framing, bonus stacking, guarantee design,  (file: r0/marketingskills/offers/SKILL.md)\n- onboarding: When the user wants to optimize post-signup onboarding, user activation, first-run experience, or time-to-value. Also use when the user mentions \"onboardi (file: r0/marketingskills/onboarding/SKILL.md)\n- onyx-cli: Query the Onyx knowledge base using the onyx-cli command. Use when the user wants to search company documents, ask questions about internal knowledge, que (file: r0/onyx-cli/SKILL.md)\n- onyx-competitor-page: Use when adding a new competitor alternative page to the Onyx marketing website. Triggers on: 'add a competitor page', 'new alternative page', 'create a [ (file: r0/onyx-competitor-page/SKILL.md)\n- onyx-error: always raise OnyxError instead of HTTPException in backend code (file: r0/onyx-llm-context/enforced/onyx-error/SKILL.md)\n- onyx-model-release: Use when adding a new LLM model to the Onyx website leaderboards and insights articles \u2014 covers research, all data files, tierlists, page configs, article u (file: r0/onyx-model-release/SKILL.md)\n- paywalls: When the user wants to create or optimize in-app paywalls, upgrade screens, upsell modals, or feature gates. Also use when the user mentions \"paywall,\" \"u (file: r0/marketingskills/paywalls/SKILL.md)\n- popups: When the user wants to create or optimize popups, modals, overlays, slide-ins, or banners for conversion purposes. Also use when the user mentions \"exit i (file: r0/marketingskills/popups/SKILL.md)\n- pricing: When the user wants help with pricing decisions, packaging, or monetization strategy. Also use when the user mentions 'pricing,' 'pricing tiers,' 'freemium, (file: r0/marketingskills/pricing/SKILL.md)\n- product-marketing: When the user wants to create or update their product marketing context document. Also use when the user mentions 'product context,' 'marketing context,' 's (file: r0/marketingskills/product-marketing/SKILL.md)\n- programmatic-seo: When the user wants to create SEO-driven pages at scale using templates and data. Also use when the user mentions \"programmatic SEO,\" \"template pages,\" \"p (file: r0/marketingskills/programmatic-seo/SKILL.md)\n- prospecting: When the user wants to find, qualify, and build a list of prospects to reach out to \u2014 across B2B SaaS, general B2B, or local small businesses. Also use wh (file: r0/marketingskills/prospecting/SKILL.md)\n- public-relations: When the user wants help with public relations, earned media, press coverage, journalist outreach, or media strategy (not pull requests). Also use when th (file: r0/marketingskills/public-relations/SKILL.md)\n- referrals: When the user wants to create, optimize, or analyze a referral program, affiliate program, or word-of-mouth strategy. Also use when the user mentions 'refer (file: r0/marketingskills/referrals/SKILL.md)\n- review-team: Review a PR or diff with a team of specialist subagents, each owning one aspect (correctness, security, tests, performance, API/contract, readability), run i (file: r0/swagskills/review-team/SKILL.md)\n- revops: When the user wants help with revenue operations, lead lifecycle management, or marketing-to-sales handoff processes. Also use when the user mentions 'Rev (file: r0/marketingskills/revops/SKILL.md)\n- sales-enablement: When the user wants to create sales collateral, pitch decks, one-pagers, objection handling docs, or demo scripts. Also use when the user mentions 'sales  (file: r0/marketingskills/sales-enablement/SKILL.md)\n- schema: When the user wants to add, fix, or optimize schema markup and structured data on their site. Also use when the user mentions \"schema markup,\" \"structured (file: r0/marketingskills/schema/SKILL.md)\n- seo-audit: When the user wants to audit, review, or diagnose SEO issues on their site. Also use when the user mentions \"SEO audit,\" \"technical SEO,\" \"why am I not rank (file: r0/marketingskills/seo-audit/SKILL.md)\n- ship: Take the current branch from \"code written\" to \"ready for human review\" autonomously \u2014 multi-agent code review, fix critical/high issues, open the PR, reply  (file: r0/swagskills/ship/SKILL.md)\n- signup: When the user wants to optimize signup, registration, account creation, or trial activation flows. Also use when the user mentions \"signup conversions,\" \" (file: r0/marketingskills/signup/SKILL.md)\n- site-architecture: When the user wants to plan, map, or restructure their website's page hierarchy, navigation, URL structure, or internal linking. Also use when the user ment (file: r0/marketingskills/site-architecture/SKILL.md)\n- sms: When the user wants to plan, build, or optimize SMS or MMS marketing \u2014 including welcome flows, abandoned cart texts, post-purchase, win-back, promotional (file: r0/marketingskills/sms/SKILL.md)\n- social: When the user wants help creating, scheduling, or optimizing social media content for LinkedIn, Twitter/X, Instagram, TikTok, Facebook, or other platforms (file: r0/marketingskills/social/SKILL.md)\n- suggesting-llm-context-update: proactively suggest additions to onyx-llm-context when corrected on Onyx-specific patterns (file: r0/onyx-llm-context/enforced/suggesting-llm-context-update/SKILL.md)\n- using-concurrency: write concurrent/parallel execution code (file: r0/onyx-llm-context/skills/using-concurrency/SKILL.md)\n- ux-test: Drive the user's real Chrome as an agent and UX-test a just-built feature end to end \u2014 derive the user flows a real person would take, click through those  (file: r0/swagskills/ux-test/SKILL.md)\n- video: When the user wants to create, generate, or produce video content using AI tools or programmatic frameworks. Also use when the user mentions 'video producti (file: r0/marketingskills/video/SKILL.md)\n- writing-frontend-style: conform to frontend code guidelines. Use when writing frontend code (file: r0/onyx-llm-context/skills/writing-frontend-style/SKILL.md)\n</skills_instructions>",
+          "type": "input_text"
+        }
+      ],
+      "role": "developer",
+      "type": "message"
+    },
+    {
+      "content": [
+        {
+          "text": "<environment_context>\n  <cwd>/private/tmp/claude-501/-Users-rohoswagger--superconductor-worktrees-onyx-onyx-router/1d263b21-078b-46b4-b89d-12b4a2800b04/scratchpad/codex-spike</cwd>\n  <shell>zsh</shell>\n  <current_date>2026-07-29</current_date>\n  <timezone>America/Los_Angeles</timezone>\n  <filesystem><workspace_roots><root>/private/tmp/claude-501/-Users-rohoswagger--superconductor-worktrees-onyx-onyx-router/1d263b21-078b-46b4-b89d-12b4a2800b04/scratchpad/codex-spike</root></workspace_roots><permission_profile type=\"managed\"><file_system type=\"restricted\"><entry access=\"read\"><special>:root</special></entry></file_system></permission_profile></filesystem>\n</environment_context>",
+          "type": "input_text"
+        }
+      ],
+      "role": "user",
+      "type": "message"
+    },
+    {
+      "content": [
+        {
+          "text": "say hi",
+          "type": "input_text"
+        }
+      ],
+      "role": "user",
+      "type": "message"
+    }
+  ],
+  "instructions": "You are a coding agent running in the Codex CLI, a terminal-based coding assistant. Codex CLI is an open source project led by OpenAI. You are expected to be precise, safe, and helpful.\n\nYour capabilities:\n\n- Receive user prompts and other context provided by the harness, such as files in the workspace.\n- Communicate with the user by streaming thinking & responses, and by making & updating plans.\n",
+  "model": "1/test-model",
+  "parallel_tool_calls": false,
+  "prompt_cache_key": "00000000-0000-0000-0000-000000000000",
+  "reasoning": {
+    "summary": "auto"
+  },
+  "store": false,
+  "stream": true,
+  "tool_choice": "auto",
+  "tools": [
+    {
+      "description": "Runs a command in a PTY, returning output or a session ID for ongoing interaction.",
+      "name": "exec_command",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "cmd": {
+            "description": "Shell command to execute.",
+            "type": "string"
+          },
+          "justification": {
+            "description": "User-facing approval question for `require_escalated`; omit otherwise.",
+            "type": "string"
+          },
+          "login": {
+            "description": "True runs the shell with -l/-i semantics; false disables them. Defaults to true.",
+            "type": "boolean"
+          },
+          "max_output_tokens": {
+            "description": "Output token budget. Defaults to 10000 tokens; larger requests may be capped by policy.",
+            "type": "number"
+          },
+          "prefix_rule": {
+            "description": "Reusable approval prefix for `cmd`, only with `sandbox_permissions: \"require_escalated\"`; for example [\"git\", \"pull\"].",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "sandbox_permissions": {
+            "description": "Per-command sandbox override. Defaults to `use_default`; use `require_escalated` for unsandboxed execution.",
+            "enum": [
+              "use_default",
+              "require_escalated"
+            ],
+            "type": "string"
+          },
+          "shell": {
+            "description": "Shell binary to launch. Defaults to the user's default shell.",
+            "type": "string"
+          },
+          "tty": {
+            "description": "True allocates a PTY for the command; false or omitted uses plain pipes.",
+            "type": "boolean"
+          },
+          "workdir": {
+            "description": "Working directory for the command. Defaults to the turn cwd.",
+            "type": "string"
+          },
+          "yield_time_ms": {
+            "description": "Wait before yielding output. Defaults to 10000 ms; effective range is 250-30000 ms.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "cmd"
+        ],
+        "type": "object"
+      },
+      "strict": false,
+      "type": "function"
+    },
+    {
+      "description": "Writes characters to an existing unified exec session and returns recent output.",
+      "name": "write_stdin",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "chars": {
+            "description": "Bytes to write to stdin. Defaults to empty, which polls without writing.",
+            "type": "string"
+          },
+          "max_output_tokens": {
+            "description": "Output token budget. Defaults to 10000 tokens; larger requests may be capped by policy.",
+            "type": "number"
+          },
+          "session_id": {
+            "description": "Identifier of the running unified exec session.",
+            "type": "number"
+          },
+          "yield_time_ms": {
+            "description": "Wait before yielding output. Non-empty writes default to 250 ms and cap at 30000 ms; empty polls wait 5000-300000 ms by default.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "session_id"
+        ],
+        "type": "object"
+      },
+      "strict": false,
+      "type": "function"
+    },
+    {
+      "description": "Updates the task plan.\nProvide an optional explanation and a list of plan items, each with a step and status.\nAt most one step can be in_progress at a time.\n",
+      "name": "update_plan",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "explanation": {
+            "description": "Optional explanation for this plan update.",
+            "type": "string"
+          },
+          "plan": {
+            "description": "The list of steps",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "status": {
+                  "description": "Step status.",
+                  "enum": [
+                    "pending",
+                    "in_progress",
+                    "completed"
+                  ],
+                  "type": "string"
+                },
+                "step": {
+                  "description": "Task step text.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "step",
+                "status"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "plan"
+        ],
+        "type": "object"
+      },
+      "strict": false,
+      "type": "function"
+    },
+    {
+      "description": "Request user input for one to three short questions and wait for the response. Set autoResolutionMs, from 60000 to 240000 milliseconds, only when the question is useful but non-blocking and continuing with best judgment is acceptable if the user does not answer; omit it when explicit user input is required. This tool is only available in Plan mode.",
+      "name": "request_user_input",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "autoResolutionMs": {
+            "description": "Optional auto-resolution window in milliseconds, from 60000 to 240000. Include this only when the question is useful but non-blocking and continuing with best judgment is acceptable if the user does not answer; omit it when explicit user input is required before continuing. Use 60000 for lightly helpful context and up to 240000 when the answer would materially unblock better work.",
+            "type": "number"
+          },
+          "questions": {
+            "description": "Questions to show the user. Prefer 1 and do not exceed 3",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "header": {
+                  "description": "Short header label shown in the UI (12 or fewer chars).",
+                  "type": "string"
+                },
+                "id": {
+                  "description": "Stable identifier for mapping answers (snake_case).",
+                  "type": "string"
+                },
+                "options": {
+                  "description": "Provide 2-3 mutually exclusive choices. Put the recommended option first and suffix its label with \"(Recommended)\". Do not include an \"Other\" option in this list; the client will add a free-form \"Other\" option automatically.",
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "description": {
+                        "description": "One short sentence explaining impact/tradeoff if selected.",
+                        "type": "string"
+                      },
+                      "label": {
+                        "description": "User-facing label (1-5 words).",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "description"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "question": {
+                  "description": "Single-sentence prompt shown to the user.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "header",
+                "question",
+                "options"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "questions"
+        ],
+        "type": "object"
+      },
+      "strict": false,
+      "type": "function"
+    },
+    {
+      "description": "View a local image file from the filesystem when visual inspection is needed. Use this for images already available on disk.",
+      "name": "view_image",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "description": "Local filesystem path to an image file.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "strict": false,
+      "type": "function"
+    },
+    {
+      "description": "Tools for spawning and managing sub-agents.",
+      "name": "multi_agent_v1",
+      "tools": [
+        {
+          "description": "Close an agent and any open descendants when they are no longer needed, and return the target agent's previous status before shutdown was requested. Completed agents remain open and count toward the concurrency limit until closed. Don't keep agents open for too long if they are not needed anymore.",
+          "name": "close_agent",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "target": {
+                "description": "Agent id to close (from spawn_agent).",
+                "type": "string"
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "type": "object"
+          },
+          "strict": false,
+          "type": "function"
+        },
+        {
+          "description": "Resume a previously closed agent by id so it can receive send_input and wait_agent calls.",
+          "name": "resume_agent",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "description": "Agent id to resume.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          },
+          "strict": false,
+          "type": "function"
+        },
+        {
+          "description": "Send a message to an existing agent. Use interrupt=true to redirect work immediately. You should reuse the agent by send_input if you believe your assigned task is highly dependent on the context of a previous task.",
+          "name": "send_input",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "interrupt": {
+                "description": "True interrupts the current task and handles this message immediately; false or omitted queues it.",
+                "type": "boolean"
+              },
+              "items": {
+                "description": "Structured input items. Use this to pass explicit mentions (for example app:// connector paths).",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "audio_url": {
+                      "description": "Audio data URL when type is audio.",
+                      "type": "string"
+                    },
+                    "image_url": {
+                      "description": "Image URL when type is image.",
+                      "type": "string"
+                    },
+                    "name": {
+                      "description": "Display name when type is skill or mention.",
+                      "type": "string"
+                    },
+                    "path": {
+                      "description": "Path when type is local_image/local_audio/skill, or structured mention target such as app://<connector-id> or plugin://<plugin-name>@<marketplace-name> when type is mention.",
+                      "type": "string"
+                    },
+                    "text": {
+                      "description": "Text content when type is text.",
+                      "type": "string"
+                    },
+                    "type": {
+                      "description": "Input item type: text, image, local_image, audio, local_audio, skill, or mention.",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "message": {
+                "description": "Legacy plain-text message to send to the agent. Use either message or items.",
+                "type": "string"
+              },
+              "target": {
+                "description": "Agent id to message (from spawn_agent).",
+                "type": "string"
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "type": "object"
+          },
+          "strict": false,
+          "type": "function"
+        },
+        {
+          "description": "\n        \n        Available model overrides (optional; inherited parent model is preferred):\n- `gpt-5.6-sol`: Latest frontier agentic coding model. Reasoning efforts: low (default), medium, high, xhigh, max, ultra. Service tiers: priority.\n- `gpt-5.6-terra`: Balanced agentic coding model for everyday work. Reasoning efforts: low, medium (default), high, xhigh, max, ultra. Service tiers: priority.\n- `gpt-5.6-luna`: Fast and affordable agentic coding model. Reasoning efforts: low, medium (default), high, xhigh, max. Service tiers: priority.\n- `gpt-5.5`: Frontier model for complex coding, research, and real-world work. Reasoning efforts: low, medium (default), high, xhigh. Service tiers: priority.\n- `gpt-5.2`: Optimized for professional work and long-running agents. Reasoning efforts: low, medium (default), high, xhigh.\n        Spawn a sub-agent for a well-scoped task. Returns the spawned agent id plus the user-facing nickname when available. Spawned agents inherit your current model by default. Omit `model` to use that preferred default; set `model` only when an explicit override is needed.\nThis spawn_agent tool provides you access to sub-agents that inherit your current model by default. Do not set the `model` field unless the user explicitly asks for a different model or there is a clear task-specific reason. You should follow the rules and guidelines below to use this tool.\n\nDo not spawn sub-agents unless the user or applicable AGENTS.md/skill instructions explicitly ask for sub-agents, delegation, or parallel agent work.\nRequests for depth, thoroughness, research, investigation, or detailed codebase analysis do not count as permission to spawn.\nAgent-role guidance below only helps choose which agent to use after spawning is already authorized; it never authorizes spawning by itself.\n\n### When to delegate vs. do the subtask yourself\n- First, quickly analyze the overall user task and form a succinct high-level plan. Identify which tasks are immediate blockers on the critical path, and which tasks are sidecar tasks that are needed but can run in parallel without blocking the next local step. As part of that plan, explicitly decide what immediate task you should do locally right now. Do this planning step before delegating to agents so you do not hand off the immediate blocking task to a submodel and then waste time waiting on it.\n- Use a subagent when a subtask is easy enough for it to handle and can run in parallel with your local work. Prefer delegating concrete, bounded sidecar tasks that materially advance the main task without blocking your immediate next local step.\n- Do not delegate urgent blocking work when your immediate next step depends on that result. If the very next action is blocked on that task, the main rollout should usually do it locally to keep the critical path moving.\n- Keep work local when the subtask is too difficult to delegate well and when it is tightly coupled, urgent, or likely to block your immediate next step.\n\n### Designing delegated subtasks\n- Subtasks must be concrete, well-defined, and self-contained.\n- Delegated subtasks must materially advance the main task.\n- Do not duplicate work between the main rollout and delegated subtasks.\n- Avoid issuing multiple delegate calls on the same unresolved thread unless the new delegated task is genuinely different and necessary.\n- Narrow the delegated ask to the concrete output you need next.\n- For coding tasks, prefer delegating concrete code-change worker subtasks over read-only explorer analysis when the subagent can make a bounded patch in a clear write scope.\n- When delegating coding work, instruct the submodel to edit files directly in its forked workspace and list the file paths it changed in the final answer.\n- For code-edit subtasks, decompose work so each delegated task has a disjoint write set.\n\n### After you delegate\n- Call wait_agent very sparingly. Only call wait_agent when you need the result immediately for the next critical-path step and you are blocked until it returns.\n- Do not redo delegated subagent tasks yourself; focus on integrating results or tackling non-overlapping work.\n- While the subagent is running in the background, do meaningful non-overlapping work immediately.\n- Do not repeatedly wait by reflex.\n- When a delegated coding task returns, quickly review the uploaded changes, then integrate or refine them.\n\n### Parallel delegation patterns\n- Run multiple independent information-seeking subtasks in parallel when you have distinct questions that can be answered independently.\n- Split implementation into disjoint codebase slices and spawn multiple agents for them in parallel when the write scopes do not overlap.\n- Delegate verification only when it can run in parallel with ongoing implementation and is likely to catch a concrete risk before final integration.\n- The key is to find opportunities to spawn multiple independent subtasks in parallel within the same round, while ensuring each subtask is well-defined, self-contained, and materially advances the main task.",
+          "name": "spawn_agent",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "fork_context": {
+                "description": "True forks the current thread history into the new agent; false or omitted starts with only the initial prompt.",
+                "type": "boolean"
+              },
+              "items": {
+                "description": "Structured input items. Use this to pass explicit mentions (for example app:// connector paths).",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "audio_url": {
+                      "description": "Audio data URL when type is audio.",
+                      "type": "string"
+                    },
+                    "image_url": {
+                      "description": "Image URL when type is image.",
+                      "type": "string"
+                    },
+                    "name": {
+                      "description": "Display name when type is skill or mention.",
+                      "type": "string"
+                    },
+                    "path": {
+                      "description": "Path when type is local_image/local_audio/skill, or structured mention target such as app://<connector-id> or plugin://<plugin-name>@<marketplace-name> when type is mention.",
+                      "type": "string"
+                    },
+                    "text": {
+                      "description": "Text content when type is text.",
+                      "type": "string"
+                    },
+                    "type": {
+                      "description": "Input item type: text, image, local_image, audio, local_audio, skill, or mention.",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "message": {
+                "description": "Initial plain-text task for the new agent. Use either message or items.",
+                "type": "string"
+              },
+              "model": {
+                "description": "Model override for the new agent. Omit unless an explicit override is needed.",
+                "type": "string"
+              },
+              "reasoning_effort": {
+                "description": "Reasoning effort override for the new agent. Omit to inherit the parent effort.",
+                "type": "string"
+              },
+              "service_tier": {
+                "description": "Service tier override for the new agent. Omit unless explicitly requested.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "strict": false,
+          "type": "function"
+        },
+        {
+          "description": "Wait for agents to reach a final status. Completed statuses may include the agent's final message. Returns empty status when timed out. Once the agent reaches a final status, a notification message will be received containing the same completed status.",
+          "name": "wait_agent",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "targets": {
+                "description": "Agent ids to wait on. Pass multiple ids to wait for whichever finishes first.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "timeout_ms": {
+                "description": "Timeout in milliseconds. Defaults to 30000, min 10000, max 3600000. Prefer longer waits (minutes) to avoid busy polling.",
+                "type": "number"
+              }
+            },
+            "required": [
+              "targets"
+            ],
+            "type": "object"
+          },
+          "strict": false,
+          "type": "function"
+        }
+      ],
+      "type": "namespace"
+    },
+    {
+      "description": "Get the current goal for this thread, including status, budgets, token and elapsed-time usage, and remaining token budget.",
+      "name": "get_goal",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "strict": false,
+      "type": "function"
+    },
+    {
+      "description": "Create a goal only when explicitly requested by the user or system/developer instructions; do not infer goals from ordinary tasks.\nSet token_budget only when an explicit token budget is requested. Fails if an unfinished goal exists; use update_goal only for status.",
+      "name": "create_goal",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "objective": {
+            "description": "Required. The concrete objective to start pursuing. This starts a new active goal when no goal exists or replaces the current goal when it is complete.",
+            "type": "string"
+          },
+          "token_budget": {
+            "description": "Positive token budget for the new goal. Omit unless explicitly requested.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "objective"
+        ],
+        "type": "object"
+      },
+      "strict": false,
+      "type": "function"
+    },
+    {
+      "description": "Update the existing goal.\nUse this tool only to mark the goal achieved or genuinely blocked.\nSet status to `complete` only when the objective has actually been achieved and no required work remains.\nSet status to `blocked` only when the same blocking condition has repeated for at least three consecutive goal turns, counting the original/user-triggered turn and any automatic continuations, and the agent cannot make meaningful progress without user input or an external-state change.\nIf the user resumes a goal that was previously marked `blocked`, treat the resumed run as a fresh blocked audit. If the same blocking condition then repeats for at least three consecutive resumed goal turns, set status to `blocked` again.\nOnce the blocked threshold is satisfied, do not keep reporting that you are still blocked while leaving the goal active; set status to `blocked`.\nDo not use `blocked` merely because the work is hard, slow, uncertain, incomplete, or would benefit from clarification.\nDo not mark a goal complete merely because its budget is nearly exhausted or because you are stopping work.\nYou cannot use this tool to pause, resume, budget-limit, or usage-limit a goal; those status changes are controlled by the user or system.\nWhen marking a budgeted goal achieved with status `complete`, report the final token usage from the tool result to the user.",
+      "name": "update_goal",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "description": "Required. Set to `complete` only when the objective is achieved and no required work remains. Set to `blocked` only after the same blocking condition has recurred for at least three consecutive goal turns and the agent is at an impasse. After a previously blocked goal is resumed, the resumed run starts a fresh blocked audit.",
+            "enum": [
+              "complete",
+              "blocked"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "type": "object"
+      },
+      "strict": false,
+      "type": "function"
+    },
+    {
+      "external_web_access": false,
+      "type": "web_search"
+    }
+  ]
+}

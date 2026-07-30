@@ -226,3 +226,287 @@ class ModelListResponse(_WireModel):
             object="list",
             data=[ModelListEntry.from_descriptor(d) for d in catalog],
         )
+
+
+class ResponsesRequest(BaseModel):
+    """Codex sends ``store: false`` and no ``previous_response_id``, so
+    conversation persistence is intentionally not implemented."""
+
+    model_config = ConfigDict(extra="allow")
+
+    model: str
+    input: str | list[dict[str, Any]] = Field(default_factory=list)
+    instructions: str | None = None
+    tools: list[dict[str, Any]] | None = None
+    tool_choice: Any = None
+    stream: bool = False
+    max_output_tokens: int | None = None
+    temperature: float | None = None
+    reasoning: dict[str, Any] | None = None
+
+
+class ResponsesOutputTextPart(_WireModel):
+    type: Literal["output_text"] = "output_text"
+    text: str
+    annotations: list[Any] = Field(default_factory=list)
+
+    @classmethod
+    def create(cls, text: str) -> "ResponsesOutputTextPart":
+        return cls(type="output_text", text=text, annotations=[])
+
+
+class ResponsesMessageItem(_WireModel):
+    type: Literal["message"] = "message"
+    id: str
+    status: str
+    role: Literal["assistant"] = "assistant"
+    content: list[ResponsesOutputTextPart]
+
+    @classmethod
+    def create(
+        cls, *, id: str, status: str, content: list[ResponsesOutputTextPart]
+    ) -> "ResponsesMessageItem":
+        return cls(
+            type="message", id=id, status=status, role="assistant", content=content
+        )
+
+
+class ResponsesFunctionCallItem(_WireModel):
+    type: Literal["function_call"] = "function_call"
+    id: str
+    call_id: str
+    name: str
+    arguments: str
+    status: str = "completed"
+
+    @classmethod
+    def create(
+        cls, *, id: str, call_id: str, name: str, arguments: str
+    ) -> "ResponsesFunctionCallItem":
+        return cls(
+            type="function_call",
+            id=id,
+            call_id=call_id,
+            name=name,
+            arguments=arguments,
+            status="completed",
+        )
+
+
+ResponsesOutputItem: TypeAlias = ResponsesMessageItem | ResponsesFunctionCallItem
+
+
+class ResponsesUsagePayload(_WireModel):
+    input_tokens: int
+    output_tokens: int
+    total_tokens: int
+
+    @classmethod
+    def from_usage(cls, usage: Usage) -> "ResponsesUsagePayload":
+        return cls(
+            input_tokens=usage.prompt_tokens,
+            output_tokens=usage.completion_tokens,
+            total_tokens=usage.total_tokens,
+        )
+
+
+class ResponsesObjectPayload(_WireModel):
+    id: str
+    object: Literal["response"] = "response"
+    created_at: int
+    status: str
+    model: str
+    output: list[ResponsesOutputItem]
+    usage: ResponsesUsagePayload | None = None
+    error: dict[str, Any] | None = None
+
+    @classmethod
+    def from_parts(
+        cls,
+        *,
+        response_id: str,
+        created_at: int,
+        model: str,
+        status: str,
+        output: list[ResponsesOutputItem],
+        usage: Usage | None = None,
+    ) -> "ResponsesObjectPayload":
+        kwargs: dict[str, Any] = {}
+        if usage is not None:
+            kwargs["usage"] = ResponsesUsagePayload.from_usage(usage)
+        return cls(
+            id=response_id,
+            object="response",
+            created_at=created_at,
+            status=status,
+            model=model,
+            output=output,
+            **kwargs,
+        )
+
+    @classmethod
+    def failed(
+        cls, *, response_id: str, created_at: int, model: str, message: str
+    ) -> "ResponsesObjectPayload":
+        return cls(
+            id=response_id,
+            object="response",
+            created_at=created_at,
+            status="failed",
+            model=model,
+            output=[],
+            error={"message": message, "type": "server_error"},
+        )
+
+
+class ResponsesCreatedEvent(_WireModel):
+    type: Literal["response.created"] = "response.created"
+    response: ResponsesObjectPayload
+
+    @classmethod
+    def create(cls, response: ResponsesObjectPayload) -> "ResponsesCreatedEvent":
+        return cls(type="response.created", response=response)
+
+
+class ResponsesOutputTextDeltaEvent(_WireModel):
+    type: Literal["response.output_text.delta"] = "response.output_text.delta"
+    item_id: str
+    output_index: int = 0
+    content_index: int = 0
+    delta: str
+
+    @classmethod
+    def create(cls, *, item_id: str, delta: str) -> "ResponsesOutputTextDeltaEvent":
+        return cls(
+            type="response.output_text.delta",
+            item_id=item_id,
+            output_index=0,
+            content_index=0,
+            delta=delta,
+        )
+
+
+class ResponsesOutputItemAddedEvent(_WireModel):
+    type: Literal["response.output_item.added"] = "response.output_item.added"
+    output_index: int = 0
+    item: ResponsesOutputItem
+
+    @classmethod
+    def create(
+        cls, *, output_index: int, item: ResponsesOutputItem
+    ) -> "ResponsesOutputItemAddedEvent":
+        return cls(
+            type="response.output_item.added", output_index=output_index, item=item
+        )
+
+
+class ResponsesOutputItemDoneEvent(_WireModel):
+    type: Literal["response.output_item.done"] = "response.output_item.done"
+    output_index: int = 0
+    item: ResponsesOutputItem
+
+    @classmethod
+    def create(
+        cls, *, output_index: int, item: ResponsesOutputItem
+    ) -> "ResponsesOutputItemDoneEvent":
+        return cls(
+            type="response.output_item.done", output_index=output_index, item=item
+        )
+
+
+class ResponsesContentPartAddedEvent(_WireModel):
+    type: Literal["response.content_part.added"] = "response.content_part.added"
+    item_id: str
+    output_index: int = 0
+    content_index: int = 0
+    part: ResponsesOutputTextPart
+
+    @classmethod
+    def create(
+        cls, *, item_id: str, output_index: int, part: ResponsesOutputTextPart
+    ) -> "ResponsesContentPartAddedEvent":
+        return cls(
+            type="response.content_part.added",
+            item_id=item_id,
+            output_index=output_index,
+            content_index=0,
+            part=part,
+        )
+
+
+class ResponsesContentPartDoneEvent(_WireModel):
+    type: Literal["response.content_part.done"] = "response.content_part.done"
+    item_id: str
+    output_index: int = 0
+    content_index: int = 0
+    part: ResponsesOutputTextPart
+
+    @classmethod
+    def create(
+        cls, *, item_id: str, output_index: int, part: ResponsesOutputTextPart
+    ) -> "ResponsesContentPartDoneEvent":
+        return cls(
+            type="response.content_part.done",
+            item_id=item_id,
+            output_index=output_index,
+            content_index=0,
+            part=part,
+        )
+
+
+class ResponsesOutputTextDoneEvent(_WireModel):
+    type: Literal["response.output_text.done"] = "response.output_text.done"
+    item_id: str
+    output_index: int = 0
+    content_index: int = 0
+    text: str
+
+    @classmethod
+    def create(
+        cls, *, item_id: str, output_index: int, text: str
+    ) -> "ResponsesOutputTextDoneEvent":
+        return cls(
+            type="response.output_text.done",
+            item_id=item_id,
+            output_index=output_index,
+            content_index=0,
+            text=text,
+        )
+
+
+class ResponsesFunctionCallArgumentsDoneEvent(_WireModel):
+    type: Literal["response.function_call_arguments.done"] = (
+        "response.function_call_arguments.done"
+    )
+    item_id: str
+    output_index: int = 0
+    arguments: str
+
+    @classmethod
+    def create(
+        cls, *, item_id: str, output_index: int, arguments: str
+    ) -> "ResponsesFunctionCallArgumentsDoneEvent":
+        return cls(
+            type="response.function_call_arguments.done",
+            item_id=item_id,
+            output_index=output_index,
+            arguments=arguments,
+        )
+
+
+class ResponsesCompletedEvent(_WireModel):
+    type: Literal["response.completed"] = "response.completed"
+    response: ResponsesObjectPayload
+
+    @classmethod
+    def create(cls, response: ResponsesObjectPayload) -> "ResponsesCompletedEvent":
+        return cls(type="response.completed", response=response)
+
+
+class ResponsesFailedEvent(_WireModel):
+    type: Literal["response.failed"] = "response.failed"
+    response: ResponsesObjectPayload
+
+    @classmethod
+    def create(cls, response: ResponsesObjectPayload) -> "ResponsesFailedEvent":
+        return cls(type="response.failed", response=response)
